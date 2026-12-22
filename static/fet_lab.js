@@ -95,22 +95,6 @@
     setText("sch-r2", val("r2") ? val("r2") + " kOhm" : "");
     setText("sch-rg", val("rg") ? val("rg") + " kOhm" : "");
     setText("sch-vg", val("vg_bias") ? "VG=" + val("vg_bias") + " V" : "");
-
-    // show computed Q-point annotation only when current server result matches current selection
-    var resultDataEl = $("fet-result-data");
-    var rd = null;
-    try { rd = resultDataEl ? JSON.parse(resultDataEl.textContent) : null; } catch (e) { rd = null; }
-    if (rd && rd.hasResult && rd.device === dev && rd.method === method) {
-      setText("sch-q", "Q-point");
-      setText("sch-vgs", "VGSQ=" + Number(rd.vgsq).toFixed(4) + " V");
-      setText("sch-id", "IDQ=" + Number(rd.idq_ma).toFixed(4) + " mA");
-      setText("sch-vds", "VDSQ=" + Number(rd.vdsq).toFixed(4) + " V");
-    } else {
-      setText("sch-q", "");
-      setText("sch-vgs", "");
-      setText("sch-id", "");
-      setText("sch-vds", "");
-    }
   }
 
   function svgEl(name, attrs) {

@@ -592,62 +592,351 @@ table.compare tbody tr:nth-child(even) {
   color: var(--ink);
 }
 
-/* FET lab (additive, scoped) */
-.fet-lab { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
-.fet-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
-.fet-form .field { display: grid; gap: 0.35rem; }
-.fet-form label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
-.fet-form .field-name { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
-.fet-form .input-row { display: flex; align-items: center; gap: 0.5rem; }
-.fet-form input[type="text"], .fet-form select { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 0.9rem; background: #fff; color: var(--ink); }
-.fet-form .unit-chip { min-width: 52px; text-align: center; font-size: 0.75rem; color: var(--muted); background: #f3f6f9; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.45rem; white-space: nowrap; }
-.fet-form button { margin-top: 1rem; }
-.fet-status-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
-.fet-status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; border: 1px solid transparent; }
+/* =========================================================
+   FET Q-Point Analyzer — scoped modern UI (8px spacing scale)
+   ========================================================= */
+:root {
+  --fet-primary: #2563eb;
+  --fet-primary-hover: #1d4ed8;
+  --fet-primary-soft: #eff6ff;
+  --fet-primary-line: #bfdbfe;
+  --fet-bg: #f6f8fb;
+  --fet-surface: #ffffff;
+  --fet-ink: #0f172a;
+  --fet-muted: #556577;
+  --fet-line: #e2e8f0;
+  --fet-error: #b91c1c;
+  --fet-radius: 12px;
+  --fet-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.fet-body {
+  padding: 0;
+  background: var(--fet-bg);
+  color: var(--fet-ink);
+  font-family: "Inter", "Noto Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fet-body ::selection { background: #dbeafe; color: #0f172a; }
+
+.fet-body .page {
+  max-width: 1280px;
+  padding: 0 24px 48px;
+}
+
+/* Thin single-row header */
+.fet-body .site-header {
+  min-height: 64px;
+  margin: 0 0 24px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--fet-line);
+  gap: 16px;
+}
+
+.fet-body .brand { gap: 12px; min-width: 0; }
+.fet-body .brand-mark { width: 32px; height: 32px; color: var(--fet-primary); }
+.fet-body .brand h1 { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; }
+.fet-body .subtitle { margin: 2px 0 0; font-size: 0.75rem; color: var(--fet-muted); }
+.fet-body .course-badge {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  color: var(--fet-muted);
+  background: var(--fet-surface);
+  border-color: var(--fet-line);
+  border-radius: 8px;
+}
+.fet-body .course-badge svg { display: none; }
+.fet-body .course-badge br { display: none; }
+
+/* Layout: 360px control column + result column */
+.fet-layout {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.fet-main { display: grid; gap: 24px; min-width: 0; }
+
+.fet-body .card {
+  padding: 24px;
+  background: var(--fet-surface);
+  border: 1px solid var(--fet-line);
+  border-radius: var(--fet-radius);
+  box-shadow: var(--fet-shadow);
+  min-width: 0;
+}
+
+.fet-card-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.fet-card-title { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; color: var(--fet-ink); }
+.fet-card-note { margin: 8px 0 0; font-size: 0.78rem; color: var(--fet-muted); }
+.fet-card-head .fet-card-note { margin: 0; }
+
+/* Form groups and labelled fields */
+.fet-form { display: grid; gap: 0; }
+.fet-group { border: 0; margin: 0; padding: 0 0 24px; }
+.fet-group + .fet-group { padding-top: 24px; border-top: 1px solid var(--fet-line); }
+.fet-group legend {
+  padding: 0;
+  margin-bottom: 16px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fet-primary);
+}
+
+.fet-form .field { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 8px; margin-bottom: 16px; }
+.fet-form .field:last-child { margin-bottom: 0; }
+.fet-form label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--fet-ink);
+}
+.fet-field-name { font-size: 0.75rem; font-weight: 400; color: var(--fet-muted); text-align: right; }
+
+.fet-select-wrap select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--fet-ink);
+  background: var(--fet-surface);
+  border: 1px solid var(--fet-line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.fet-select-wrap select:hover { border-color: #93b4f5; }
+.fet-select-wrap select:focus { outline: none; border-color: var(--fet-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+.fet-select-wrap select:focus-visible { outline: none; }
+
+.fet-input {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  background: var(--fet-surface);
+  border: 1px solid var(--fet-line);
+  border-radius: 8px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.fet-input:hover { border-color: #93b4f5; }
+.fet-input:focus-within { border-color: var(--fet-primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+.fet-input input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--fet-ink);
+  background: transparent;
+  border: 0;
+  border-radius: 8px 0 0 8px;
+}
+.fet-input input:focus { outline: none; }
+.fet-input input::placeholder { color: #94a3b8; }
+.fet-unit {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding: 0 12px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fet-muted);
+  background: #f1f5f9;
+  border-radius: 0 8px 8px 0;
+  white-space: nowrap;
+}
+.fet-input.is-invalid { border-color: var(--fet-error); }
+.fet-input.is-invalid:focus-within { box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12); }
+.fet-error { margin: 0; font-size: 0.75rem; font-weight: 500; color: var(--fet-error); line-height: 1.4; }
+
+.fet-submit {
+  width: 100%;
+  padding: 12px 16px;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--fet-primary);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+.fet-submit:hover { background: var(--fet-primary-hover); box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24); }
+.fet-submit:active { transform: translateY(1px); }
+.fet-submit:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.35); outline-offset: 2px; }
+
+/* Q-point summary */
+.fet-status-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.fet-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+}
 .fet-status-model_valid { background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
 .fet-status-model_warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
 .fet-status-model_invalid { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
-.fet-region-saturation { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.fet-region-saturation { background: var(--fet-primary-soft); color: var(--fet-primary-hover); border-color: var(--fet-primary-line); }
 .fet-region-ohmic { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
 .fet-region-cutoff, .fet-region-invalid { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
-.fet-graph-card { margin-top: 1.25rem; }
-.fet-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.fet-graph-panel h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--ink); }
-.fet-graph { width: 100%; min-height: 320px; border: 1px solid var(--line); border-radius: 8px; background: #fbfdff; overflow: hidden; }
-.fet-svg { width: 100%; height: auto; display: block; }
-.fet-steps { margin: 0.25rem 0 0; padding-left: 1.2rem; }
-.fet-steps li { margin: 0.35rem 0; color: var(--ink); }
-.error-list { margin: 0.5rem 0 0; padding-left: 1.1rem; }
-@media (max-width: 1100px) { .fet-graphs { grid-template-columns: 1fr; } }
-@media (max-width: 860px) { .fet-lab { grid-template-columns: 1fr; } .fet-form-grid { grid-template-columns: 1fr; } }
 
-.fet-graph-warning { margin: 0.5rem 0 0.9rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 0.9rem; }
-.fet-graph-note { margin: 0 0 0.5rem; font-size: 0.8rem; }
-.fet-equation { margin-top: 0.75rem; padding: 0.6rem 0.75rem; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; }
-.fet-equation code { font-size: 0.92rem; }
+.fet-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.fet-metric {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: #f8fafc;
+  border: 1px solid var(--fet-line);
+  border-radius: 8px;
+  min-width: 0;
+}
+.fet-metric-label { font-size: 0.72rem; font-weight: 600; color: var(--fet-muted); }
+.fet-metric-value {
+  font-size: clamp(1.375rem, 2vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fet-primary-hover);
+  white-space: nowrap;
+}
+.fet-metric-unit { font-size: 0.78rem; font-weight: 600; color: var(--fet-muted); letter-spacing: 0; }
 
-/* FET page polish */
-.fet-page { display: grid; gap: 1.25rem; }
-.fet-page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.25rem; background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%); border: 1px solid #dbe7f5; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
-.fet-eyebrow { margin: 0 0 0.25rem; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3b6ea8; }
-.fet-page-title { margin: 0; font-size: 1.8rem; line-height: 1.2; color: #16324f; }
-.fet-page-sub { margin: 0.45rem 0 0; color: #5b6b7f; max-width: 760px; }
-.fet-page-badge { white-space: nowrap; padding: 0.45rem 0.8rem; border-radius: 999px; background: #fff; border: 1px solid #cfe0f5; color: #245b96; font-size: 0.78rem; font-weight: 700; }
-.fet-lab .card, .fet-graph-card, .fet-page + .fet-graph-card { border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
-.fet-input-card .card-title, .fet-results-card .card-title, .fet-graph-card .card-title { margin-bottom: 0.25rem; }
-.fet-form-grid { margin-top: 0.85rem; }
-.fet-form input[type="text"], .fet-form select { transition: border-color .15s ease, box-shadow .15s ease; }
-.fet-form input[type="text"]:focus, .fet-form select:focus { outline: none; border-color: #7aa7d9; box-shadow: 0 0 0 3px rgba(59,130,246,0.10); }
-.fet-form button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.72rem 1.1rem; border: 0; border-radius: 10px; background: #245b96; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.fet-form button:hover { background: #1d4e82; }
-.fet-results-card .results th { width: 90px; }
-.fet-schematic-wrap { margin: 0.25rem 0 1rem; padding: 0.75rem; background: linear-gradient(180deg,#fcfdff 0%,#f6faff 100%); border: 1px solid #dbe7f5; border-radius: 12px; }
-.fet-schematic { width: 100%; height: auto; display: block; }
-.fet-graph-panel { padding: 0.75rem; background: #fcfdff; border: 1px solid #e6edf5; border-radius: 12px; }
-.fet-graph { background: #fff; }
-.fet-graph-card .muted { margin-top: 0.75rem; }
-.steps-panel .fet-steps li { line-height: 1.55; }
+.fet-nodes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.fet-nodes span {
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  color: var(--fet-muted);
+  background: var(--fet-surface);
+  border: 1px solid var(--fet-line);
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.fet-nodes strong { color: var(--fet-ink); font-weight: 700; margin-left: 4px; }
+.fet-note { margin: 16px 0 0; font-size: 0.8125rem; color: var(--fet-muted); line-height: 1.5; }
+.fet-equation {
+  margin-top: 16px;
+  padding: 12px 16px;
+  font-size: 0.8125rem;
+  color: var(--fet-ink);
+  background: var(--fet-primary-soft);
+  border: 1px solid var(--fet-primary-line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+.fet-equation code { font-size: 0.875rem; font-weight: 600; color: var(--fet-primary-hover); }
+.fet-placeholder {
+  margin: 0;
+  padding: 32px 16px;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--fet-muted);
+  background: #f8fafc;
+  border: 1px dashed var(--fet-line);
+  border-radius: 8px;
+}
+.fet-error-summary { margin: 16px 0 0; padding-left: 24px; font-size: 0.8125rem; color: var(--fet-error); }
+.fet-error-summary li { margin: 4px 0; }
+
+/* Schematic */
+.fet-schematic-wrap {
+  padding: 16px;
+  background: #fbfdff;
+  border: 1px solid var(--fet-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.fet-schematic { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto; }
+
+/* Graphs side by side */
+.fet-graphs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fet-graph-warning {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  font-size: 0.8125rem;
+  color: #9a3412;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+}
+.fet-graph-panel {
+  min-width: 0;
+  padding: 16px;
+  background: var(--fet-surface);
+  border: 1px solid var(--fet-line);
+  border-radius: 8px;
+}
+.fet-graph-panel h3 { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 700; color: var(--fet-ink); }
+.fet-graph-note { margin: 0 0 16px; font-size: 0.72rem; line-height: 1.5; color: var(--fet-muted); }
+.fet-graph { width: 100%; overflow: hidden; }
+.fet-svg { display: block; width: 100%; height: auto; }
+
+/* Collapsible calculation steps */
+.fet-steps-card { padding: 0; }
+.fet-steps-card summary {
+  padding: 20px 24px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--fet-ink);
+  cursor: pointer;
+  border-radius: var(--fet-radius);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.fet-steps-card summary::-webkit-details-marker { display: none; }
+.fet-steps-card summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--fet-primary);
+  border-bottom: 2px solid var(--fet-primary);
+  transform: rotate(45deg);
+  transition: transform 150ms ease;
+  flex: none;
+}
+.fet-steps-card[open] summary::after { transform: rotate(-135deg); }
+.fet-steps-card summary:hover { color: var(--fet-primary-hover); }
+.fet-steps-card summary:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.3); outline-offset: -3px; }
+.fet-steps { margin: 0; padding: 0 24px 24px 40px; border-top: 1px solid var(--fet-line); padding-top: 16px; }
+.fet-steps li { margin: 8px 0; font-size: 0.8125rem; line-height: 1.6; color: var(--fet-ink); overflow-wrap: anywhere; }
+
+/* Responsive: stack to single column on narrow screens, no horizontal scroll */
+@media (max-width: 1100px) {
+  .fet-graphs { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 860px) {
-  .fet-page-head { flex-direction: column; align-items: flex-start; }
-  .fet-page-title { font-size: 1.45rem; }
+  .fet-body .page { padding: 0 16px 32px; }
+  .fet-body .site-header { flex-wrap: wrap; min-height: 56px; }
+  .fet-body .course-badge { display: none; }
+  .fet-layout { grid-template-columns: minmax(0, 1fr); }
+  .fet-controls .fet-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .fet-controls .fet-group { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .fet-controls .fet-form { grid-template-columns: minmax(0, 1fr); }
+  .fet-body .subtitle { font-size: 0.7rem; }
+  .fet-body .card { padding: 16px; }
+  .fet-metrics { gap: 8px; }
+  .fet-metric { padding: 12px; }
+  .fet-metric-value { font-size: 1.125rem; }
+  .fet-metric-unit { font-size: 0.68rem; }
+  .fet-metric-label { font-size: 0.68rem; }
+  .fet-steps-card summary { padding: 16px; }
+  .fet-steps { padding: 16px 16px 16px 32px; }
 }
