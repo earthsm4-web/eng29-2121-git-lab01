@@ -87,7 +87,7 @@ def _result_from_vgs_shockley(p: FetParams, vg: float, vgs: float, assumptions: 
     if region is Region.CUTOFF:
         return FetResult(
             device=p.device, method=p.method, region=Region.CUTOFF,
-            status=ModelStatus.MODEL_VALID,
+            status=ModelStatus.MODEL_WARNING,
             idq=0.0, vgsq=min(vgs, p.vp), vdsq=p.vdd, vg=vg, vs=0.0, vd=p.vdd,
             reason="VGS is at/below VP (VGS(off)); device is in cutoff (ID≈0).",
             assumptions=assumptions,
@@ -131,7 +131,7 @@ def _solve_shockley_with_vg(p: FetParams, vg: float, assumptions: tuple[str, ...
         if vgs <= vp:
             return FetResult(
                 device=p.device, method=p.method, region=Region.CUTOFF,
-                status=ModelStatus.MODEL_VALID,
+                status=ModelStatus.MODEL_WARNING,
                 idq=0.0, vgsq=vgs, vdsq=p.vdd, vg=vg, vs=0.0, vd=p.vdd,
                 reason="VGS <= VP (VGS(off)); device is in cutoff (ID≈0).",
                 assumptions=assumptions,
@@ -160,7 +160,7 @@ def _solve_shockley_with_vg(p: FetParams, vg: float, assumptions: tuple[str, ...
         vgs_cut = min(vg, vp)
         return FetResult(
             device=p.device, method=p.method, region=Region.CUTOFF,
-            status=ModelStatus.MODEL_VALID,
+            status=ModelStatus.MODEL_WARNING,
             idq=0.0, vgsq=vgs_cut, vdsq=p.vdd, vg=vg, vs=0.0, vd=p.vdd,
             reason="No physical Shockley root found; operating point is at cutoff.",
             assumptions=assumptions,
@@ -224,7 +224,7 @@ def _solve_emos_square_law(p: FetParams, vg: float, source_resistance: float, as
         if vgs <= vt:
             return FetResult(
                 device=p.device, method=p.method, region=Region.CUTOFF,
-                status=ModelStatus.MODEL_VALID,
+                status=ModelStatus.MODEL_WARNING,
                 idq=0.0, vgsq=vgs, vdsq=p.vdd, vg=vg, vs=0.0, vd=p.vdd,
                 reason="VGS <= VT; enhancement MOSFET is in cutoff (ID≈0).",
                 assumptions=assumptions,
@@ -245,7 +245,7 @@ def _solve_emos_square_law(p: FetParams, vg: float, source_resistance: float, as
         # No ON root; cutoff
         return FetResult(
             device=p.device, method=p.method, region=Region.CUTOFF,
-            status=ModelStatus.MODEL_VALID,
+            status=ModelStatus.MODEL_WARNING,
             idq=0.0, vgsq=min(vg, vt), vdsq=p.vdd, vg=vg, vs=0.0, vd=p.vdd,
             reason="No physical square-law root with VGS > VT; device is in cutoff.",
             assumptions=assumptions,
@@ -266,7 +266,7 @@ def _finalize_emos_result(p: FetParams, *, vg: float, vgs: float, idq: float, vs
     if region is Region.CUTOFF:
         return FetResult(
             device=p.device, method=p.method, region=Region.CUTOFF,
-            status=ModelStatus.MODEL_VALID,
+            status=ModelStatus.MODEL_WARNING,
             idq=0.0, vgsq=vgs, vdsq=p.vdd, vg=vg, vs=0.0, vd=p.vdd,
             reason="VGS <= VT; enhancement MOSFET is in cutoff (ID≈0).",
             assumptions=assumptions,
@@ -327,7 +327,7 @@ def solve_emos_feedback(p: FetParams) -> FetResult:
     if not candidates:
         return FetResult(
             device=p.device, method=p.method, region=Region.CUTOFF,
-            status=ModelStatus.MODEL_VALID,
+            status=ModelStatus.MODEL_WARNING,
             idq=0.0, vgsq=min(p.vdd, vt), vdsq=p.vdd, vg=p.vdd, vs=0.0, vd=p.vdd,
             reason="No physical square-law root with VGS > VT; device is in cutoff.",
             assumptions=assumptions,

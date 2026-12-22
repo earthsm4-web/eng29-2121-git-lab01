@@ -146,7 +146,7 @@ def test_cutoff_result_has_no_qpoint():
     g = build_graph_data(r, p)
     assert g["graph_a"]["q_point"] is None
     assert g["graph_b"]["q_point"] is None
-    assert g["meta"]["status"] == "MODEL_VALID"  # cutoff is a valid model outcome
+    assert g["meta"]["status"] == "MODEL_WARNING"  # cutoff must not be reported as a valid Q-point
     assert g["meta"]["region"] == "cutoff"
 
 

@@ -115,7 +115,7 @@ def test_ee07_emos_fixed_bias_cutoff_when_vg_below_vt():
     )
     r = solve_fet(p)
     assert r.region is Region.CUTOFF
-    assert r.status is ModelStatus.MODEL_VALID
+    assert r.status is ModelStatus.MODEL_WARNING
     assert r.idq == pytest.approx(0.0)
     assert r.vdsq == pytest.approx(15.0)
 
@@ -182,5 +182,6 @@ def test_ee09_feedback_cutoff_when_vdd_below_vt():
     )
     r = solve_fet(p)
     assert r.region is Region.CUTOFF
-    assert r.status is ModelStatus.MODEL_VALID
+    assert r.status is ModelStatus.MODEL_WARNING
     assert r.idq == pytest.approx(0.0)
+    assert r.vdsq == pytest.approx(1.5)

@@ -82,6 +82,21 @@ def test_fet_lab_cutoff_shows_warning_status(client):
     html = rv.get_data(as_text=True)
     assert "Cutoff" in html or "cutoff" in html
     assert "0.0000 mA" in html
+    assert "MODEL_WARNING" in html
+    assert "MODEL_VALID" not in html
+
+
+def test_fet_lab_emos_cutoff_shows_warning_not_valid(client):
+    cutoff = {
+        "device": "emos_n", "method": "fixed", "vdd": "15", "rd": "2", "rs": "0",
+        "vg_bias": "1", "vt": "2", "k": "1",
+    }
+    rv = client.post("/fet-lab/calculate", data=cutoff)
+    assert rv.status_code == 200
+    html = rv.get_data(as_text=True)
+    assert "Cutoff" in html
+    assert "MODEL_WARNING" in html
+    assert "MODEL_VALID" not in html
 
 
 def test_fet_lab_has_graph_containers(client):

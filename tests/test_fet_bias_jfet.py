@@ -146,7 +146,7 @@ def test_jfet_fixed_bias_cutoff_when_vg_below_vp():
     )
     r = solve_fet(p)
     assert r.region is Region.CUTOFF
-    assert r.status is ModelStatus.MODEL_VALID
+    assert r.status is ModelStatus.MODEL_WARNING
     assert r.idq == pytest.approx(0.0)
     assert r.vgsq <= p.vp
     assert r.vdsq == pytest.approx(15.0)
