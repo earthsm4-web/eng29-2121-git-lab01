@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 03: BJT DC Bias Web App</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="14" y="14" width="20" height="20" rx="3" fill="none"
+                stroke="currentColor" stroke-width="2.4"/>
+          <rect x="20" y="20" width="8" height="8" rx="1.4" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="14" y1="19" x2="8" y2="19"/>
+            <line x1="14" y1="24" x2="8" y2="24"/>
+            <line x1="14" y1="29" x2="8" y2="29"/>
+            <line x1="34" y1="19" x2="40" y2="19"/>
+            <line x1="34" y1="24" x2="40" y2="24"/>
+            <line x1="34" y1="29" x2="40" y2="29"/>
+            <line x1="19" y1="14" x2="19" y2="8"/>
+            <line x1="24" y1="14" x2="24" y2="8"/>
+            <line x1="29" y1="14" x2="29" y2="8"/>
+            <line x1="19" y1="34" x2="19" y2="40"/>
+            <line x1="24" y1="34" x2="24" y2="40"/>
+            <line x1="29" y1="34" x2="29" y2="40"/>
+          </g>
+        </svg>
+        <div>
+          <h1>Lab 03: BJT DC Bias Web App</h1>
+          <p class="subtitle">ENG29 2121 &ndash; Common Emitter (Voltage Divider Bias)</p>
+        </div>
+      </div>
+      <span class="course-badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Computer Programming for<br>Electrical Engineers</span>
+      </span>
+    </header>
+
+    <main>
+      
+<div class="fet-lab">
+  <section class="card fet-input-card">
+    <h2 class="card-title">FET DC Bias Lab (EE01-EE09)</h2>
+    <p class="muted">Select device and bias method, enter parameters, then calculate Q-point.</p>
+
+    <form method="post" action="/fet-lab/calculate" class="fet-form" id="fet-form">
+      <div class="fet-form-grid">
+        <div class="field">
+          <label for="case-select">Case</label>
+          <div class="input-row">
+            <select id="case-select" name="case_select">
+              <option value="">-- Select case --</option>
+              
+              <option value="EE01" data-device="jfet_n" data-method="fixed" >EE01 - JFET Fixed Bias</option>
+              
+              <option value="EE02" data-device="jfet_n" data-method="self" >EE02 - JFET Self-Bias</option>
+              
+              <option value="EE03" data-device="jfet_n" data-method="divider" >EE03 - JFET Voltage Divider</option>
+              
+              <option value="EE04" data-device="dmos_n" data-method="fixed" >EE04 - d-MOSFET Fixed Bias</option>
+              
+              <option value="EE05" data-device="dmos_n" data-method="self" >EE05 - d-MOSFET Self-Bias</option>
+              
+              <option value="EE06" data-device="dmos_n" data-method="divider" >EE06 - d-MOSFET Voltage Divider</option>
+              
+              <option value="EE07" data-device="emos_n" data-method="fixed" >EE07 - e-MOSFET Fixed Bias</option>
+              
+              <option value="EE08" data-device="emos_n" data-method="divider" >EE08 - e-MOSFET Voltage Divider</option>
+              
+              <option value="EE09" data-device="emos_n" data-method="feedback" >EE09 - e-MOSFET Drain Feedback</option>
+              
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="device">Device</label>
+          <div class="input-row">
+            <select id="device" name="device">
+              <option value="jfet_n" selected>N-channel JFET</option>
+              <option value="dmos_n" >N-channel d-MOSFET</option>
+              <option value="emos_n" >N-channel e-MOSFET</option>
+            </select>
+          </div>
+          
+        </div>
+
+        <div class="field">
+          <label for="method">Bias method</label>
+          <div class="input-row">
+            <select id="method" name="method">
+              <option value="fixed" >Fixed / Gate bias</option>
+              <option value="self" selected>Self-bias</option>
+              <option value="divider" >Voltage divider</option>
+              <option value="feedback" >Drain feedback (e-MOS)</option>
+            </select>
+          </div>
+          
+        </div>
+
+        <div class="field" data-field="vdd">
+          <label for="vdd">VDD <span class="field-name">(Supply)</span></label>
+          <div class="input-row"><input id="vdd" name="vdd" type="text" inputmode="decimal" value="15"><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="rd">
+          <label for="rd">RD <span class="field-name">(Drain resistor)</span></label>
+          <div class="input-row"><input id="rd" name="rd" type="text" inputmode="decimal" value="2"><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="rs">
+          <label for="rs">RS <span class="field-name">(Source resistor)</span></label>
+          <div class="input-row"><input id="rs" name="rs" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          <p class="error">RS is required</p>
+        </div>
+
+        <div class="field" data-field="r1">
+          <label for="r1">R1 <span class="field-name">(Upper divider)</span></label>
+          <div class="input-row"><input id="r1" name="r1" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="r2">
+          <label for="r2">R2 <span class="field-name">(Lower divider)</span></label>
+          <div class="input-row"><input id="r2" name="r2" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="rg">
+          <label for="rg">RG <span class="field-name">(Gate/feedback)</span></label>
+          <div class="input-row"><input id="rg" name="rg" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="vg_bias">
+          <label for="vg_bias">VG <span class="field-name">(Gate bias voltage)</span></label>
+          <div class="input-row"><input id="vg_bias" name="vg_bias" type="text" inputmode="decimal" value=""><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="idss">
+          <label for="idss">IDSS <span class="field-name">(Drain saturation current)</span></label>
+          <div class="input-row"><input id="idss" name="idss" type="text" inputmode="decimal" value="8"><span class="unit-chip">mA</span></div>
+          
+        </div>
+
+        <div class="field" data-field="vp">
+          <label for="vp">VP <span class="field-name">(Pinch-off / VGS(off))</span></label>
+          <div class="input-row"><input id="vp" name="vp" type="text" inputmode="decimal" value="-4"><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="vt">
+          <label for="vt">VT <span class="field-name">(Threshold voltage)</span></label>
+          <div class="input-row"><input id="vt" name="vt" type="text" inputmode="decimal" value=""><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="k">
+          <label for="k">K <span class="field-name">(Conduction parameter)</span></label>
+          <div class="input-row"><input id="k" name="k" type="text" inputmode="decimal" value=""><span class="unit-chip">mA/V^2</span></div>
+          
+        </div>
+      </div>
+
+      <button type="submit">Calculate FET Q-point</button>
+    </form>
+  </section>
+
+  <section class="card fet-results-card">
+    <h2 class="card-title">Results</h2>
+    
+      <p class="placeholder">Fix the input errors to see the results.</p>
+      
+        <ul class="error-list">
+          
+            <li class="error"><strong>rs:</strong> RS is required</li>
+          
+        </ul>
+      
+    
+  </section>
+</div>
+
+
+
+
+
+<script src="/static/fet_lab.js"></script>
+
+    </main>
+  </div>
+</body>
+</html>

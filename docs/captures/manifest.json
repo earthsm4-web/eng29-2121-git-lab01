@@ -1,0 +1,32 @@
+[
+  {
+    "name": "fet_lab_get",
+    "status": 200,
+    "file": "docs/captures/fet_lab_get.html"
+  },
+  {
+    "name": "fet_ee02_self_bias",
+    "status": 200,
+    "file": "docs/captures/fet_ee02_self_bias.html"
+  },
+  {
+    "name": "fet_ee03_divider",
+    "status": 200,
+    "file": "docs/captures/fet_ee03_divider.html"
+  },
+  {
+    "name": "fet_ee09_feedback",
+    "status": 200,
+    "file": "docs/captures/fet_ee09_feedback.html"
+  },
+  {
+    "name": "fet_invalid_missing_rs",
+    "status": 400,
+    "file": "docs/captures/fet_invalid_missing_rs.html"
+  },
+  {
+    "name": "fet_cutoff_fixed",
+    "status": 200,
+    "file": "docs/captures/fet_cutoff_fixed.html"
+  }
+]

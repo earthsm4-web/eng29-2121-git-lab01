@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="fet-page">
+  <div class="fet-page-head">
+    <div>
+      <p class="fet-eyebrow">ENG29 2121 / Lab 06</p>
+      <h1 class="fet-page-title">FET DC Bias Calculator</h1>
+      <p class="fet-page-sub">????? Q-point ?????? JFET, d-MOSFET, e-MOSFET (EE01-EE09) ????????????????????????????????</p>
+    </div>
+    <div class="fet-page-badge">DC Analysis</div>
+  </div>
+
+<div class="fet-lab">
+  <section class="card fet-input-card">
+    <h2 class="card-title">Input Parameters</h2>
+    <p class="muted">????????? FET ???????????? (???????? EE01-EE09) ???????????????????????????</p>
+
+    <form method="post" action="{{ url_for('fet_lab_calculate') }}" class="fet-form" id="fet-form">
+      <div class="fet-form-grid">
+        <div class="field">
+          <label for="case-select">Case (EE01-EE09)</label>
+          <div class="input-row">
+            <select id="case-select" name="case_select">
+              <option value="">-- Select case --</option>
+              {% for code, dev, meth, label in fet_cases %}
+              <option value="{{ code }}" data-device="{{ dev }}" data-method="{{ meth }}" {% if values.get('case_select') == code %}selected{% endif %}>{{ code }} - {{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="device">Device type</label>
+          <div class="input-row">
+            <select id="device" name="device">
+              <option value="jfet_n" {% if selected_device == 'jfet_n' %}selected{% endif %}>N-channel JFET</option>
+              <option value="dmos_n" {% if selected_device == 'dmos_n' %}selected{% endif %}>N-channel d-MOSFET</option>
+              <option value="emos_n" {% if selected_device == 'emos_n' %}selected{% endif %}>N-channel e-MOSFET</option>
+            </select>
+          </div>
+          {% if errors.get('device') %}<p class="error">{{ errors['device'] }}</p>{% endif %}
+        </div>
+
+        <div class="field">
+          <label for="method">Bias circuit</label>
+          <div class="input-row">
+            <select id="method" name="method">
+              <option value="fixed" {% if selected_method == 'fixed' %}selected{% endif %}>Fixed / Gate bias</option>
+              <option value="self" {% if selected_method == 'self' %}selected{% endif %}>Self-bias</option>
+              <option value="divider" {% if selected_method == 'divider' %}selected{% endif %}>Voltage divider</option>
+              <option value="feedback" {% if selected_method == 'feedback' %}selected{% endif %}>Drain feedback</option>
+            </select>
+          </div>
+          {% if errors.get('method') %}<p class="error">{{ errors['method'] }}</p>{% endif %}
+        </div>
+
+        <div class="field" data-field="vdd">
+          <label for="vdd">VDD <span class="field-name">(Supply)</span></label>
+          <div class="input-row"><input id="vdd" name="vdd" type="text" inputmode="decimal" value="{{ values.get('vdd', '') }}"><span class="unit-chip">V</span></div>
+          {% if errors.get('vdd') %}<p class="error">{{ errors['vdd'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="rd">
+          <label for="rd">RD <span class="field-name">(Drain resistor)</span></label>
+          <div class="input-row"><input id="rd" name="rd" type="text" inputmode="decimal" value="{{ values.get('rd', '') }}"><span class="unit-chip">kOhm</span></div>
+          {% if errors.get('rd') %}<p class="error">{{ errors['rd'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="rs">
+          <label for="rs">RS <span class="field-name">(Source resistor)</span></label>
+          <div class="input-row"><input id="rs" name="rs" type="text" inputmode="decimal" value="{{ values.get('rs', '') }}"><span class="unit-chip">kOhm</span></div>
+          {% if errors.get('rs') %}<p class="error">{{ errors['rs'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="r1">
+          <label for="r1">R1 <span class="field-name">(Upper divider)</span></label>
+          <div class="input-row"><input id="r1" name="r1" type="text" inputmode="decimal" value="{{ values.get('r1', '') }}"><span class="unit-chip">kOhm</span></div>
+          {% if errors.get('r1') %}<p class="error">{{ errors['r1'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="r2">
+          <label for="r2">R2 <span class="field-name">(Lower divider)</span></label>
+          <div class="input-row"><input id="r2" name="r2" type="text" inputmode="decimal" value="{{ values.get('r2', '') }}"><span class="unit-chip">kOhm</span></div>
+          {% if errors.get('r2') %}<p class="error">{{ errors['r2'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="rg">
+          <label for="rg">RG <span class="field-name">(Gate/feedback)</span></label>
+          <div class="input-row"><input id="rg" name="rg" type="text" inputmode="decimal" value="{{ values.get('rg', '') }}"><span class="unit-chip">kOhm</span></div>
+          {% if errors.get('rg') %}<p class="error">{{ errors['rg'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="vg_bias">
+          <label for="vg_bias">VG <span class="field-name">(Gate bias voltage)</span></label>
+          <div class="input-row"><input id="vg_bias" name="vg_bias" type="text" inputmode="decimal" value="{{ values.get('vg_bias', '') }}"><span class="unit-chip">V</span></div>
+          {% if errors.get('vg_bias') %}<p class="error">{{ errors['vg_bias'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="idss">
+          <label for="idss">IDSS <span class="field-name">(Drain saturation current)</span></label>
+          <div class="input-row"><input id="idss" name="idss" type="text" inputmode="decimal" value="{{ values.get('idss', '') }}"><span class="unit-chip">mA</span></div>
+          {% if errors.get('idss') %}<p class="error">{{ errors['idss'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="vp">
+          <label for="vp">VP <span class="field-name">(Pinch-off / VGS(off))</span></label>
+          <div class="input-row"><input id="vp" name="vp" type="text" inputmode="decimal" value="{{ values.get('vp', '') }}"><span class="unit-chip">V</span></div>
+          {% if errors.get('vp') %}<p class="error">{{ errors['vp'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="vt">
+          <label for="vt">VT <span class="field-name">(Threshold voltage)</span></label>
+          <div class="input-row"><input id="vt" name="vt" type="text" inputmode="decimal" value="{{ values.get('vt', '') }}"><span class="unit-chip">V</span></div>
+          {% if errors.get('vt') %}<p class="error">{{ errors['vt'] }}</p>{% endif %}
+        </div>
+        <div class="field" data-field="k">
+          <label for="k">K <span class="field-name">(Conduction parameter)</span></label>
+          <div class="input-row"><input id="k" name="k" type="text" inputmode="decimal" value="{{ values.get('k', '') }}"><span class="unit-chip">mA/V^2</span></div>
+          {% if errors.get('k') %}<p class="error">{{ errors['k'] }}</p>{% endif %}
+        </div>
+      </div>
+      <button type="submit">Calculate FET Q-point</button>
+    </form>
+  </section>
+
+  <section class="card fet-results-card">
+    <h2 class="card-title">Schematic / Result</h2>
+
+    <div class="fet-schematic-wrap">
+      <svg id="fet-schematic" class="fet-schematic" viewBox="0 0 560 360" role="img" aria-label="FET bias schematic">
+        <style>
+          .fs-line{stroke:#334155;stroke-width:2;fill:none}
+          .fs-thin{stroke:#64748b;stroke-width:1.5;fill:none}
+          .fs-label{font:12px sans-serif;fill:#1f2937}
+          .fs-small{font:11px sans-serif;fill:#475569}
+          .fs-node{fill:#0f172a}
+          .fs-accent{stroke:#2563eb;stroke-width:2;fill:none}
+        </style>
+
+        <!-- Rails -->
+        <line class="fs-line" x1="280" y1="20" x2="280" y2="50"/>
+        <text class="fs-label" x="286" y="28">VDD</text>
+        <line class="fs-line" x1="60" y1="320" x2="500" y2="320"/>
+        <line class="fs-line" x1="280" y1="300" x2="280" y2="320"/>
+        <line class="fs-line" x1="265" y1="320" x2="295" y2="320"/>
+        <line class="fs-line" x1="270" y1="328" x2="290" y2="328"/>
+        <line class="fs-line" x1="275" y1="336" x2="285" y2="336"/>
+
+        <!-- RD -->
+        <line class="fs-line" x1="280" y1="50" x2="280" y2="70"/>
+        <polyline class="fs-line" points="280,70 270,78 290,90 270,102 290,114 270,126 280,134"/>
+        <line class="fs-line" x1="280" y1="134" x2="280" y2="155"/>
+        <text class="fs-label" x="298" y="105">RD</text>
+        <text id="sch-rd" class="fs-small" x="298" y="120"></text>
+        <circle class="fs-node" cx="280" cy="150" r="3"/>
+        <text class="fs-small" x="292" y="154">D / VD</text>
+
+        <!-- Device symbols (same position) -->
+        <g id="sym-jfet_n" class="fet-sym">
+          <!-- channel -->
+          <line class="fs-line" x1="280" y1="155" x2="280" y2="245"/>
+          <!-- gate arrow pointing IN (N-channel JFET) -->
+          <line class="fs-line" x1="220" y1="200" x2="262" y2="200"/>
+          <polygon points="262,200 248,194 248,206" fill="#334155"/>
+          <line class="fs-line" x1="262" y1="175" x2="262" y2="225"/>
+          <text class="fs-small" x="286" y="206">JFET N</text>
+        </g>
+        <g id="sym-dmos_n" class="fet-sym" style="display:none">
+          <line class="fs-line" x1="280" y1="155" x2="280" y2="175"/>
+          <line class="fs-line" x1="280" y1="185" x2="280" y2="215"/>
+          <line class="fs-line" x1="280" y1="225" x2="280" y2="245"/>
+          <line class="fs-line" x1="262" y1="175" x2="262" y2="225"/>
+          <line class="fs-line" x1="262" y1="175" x2="280" y2="175"/>
+          <line class="fs-line" x1="262" y1="200" x2="280" y2="200"/>
+          <line class="fs-line" x1="262" y1="225" x2="280" y2="225"/>
+          <!-- arrow in at gate/body for N-channel depletion MOS -->
+          <line class="fs-line" x1="220" y1="200" x2="262" y2="200"/>
+          <polygon points="252,200 240,195 240,205" fill="#334155"/>
+          <text class="fs-small" x="286" y="206">d-MOS N</text>
+        </g>
+        <g id="sym-emos_n" class="fet-sym" style="display:none">
+          <!-- broken/enhancement channel -->
+          <line class="fs-line" x1="280" y1="155" x2="280" y2="172"/>
+          <line class="fs-line" x1="280" y1="178" x2="280" y2="195"/>
+          <line class="fs-line" x1="280" y1="205" x2="280" y2="222"/>
+          <line class="fs-line" x1="280" y1="228" x2="280" y2="245"/>
+          <line class="fs-line" x1="262" y1="175" x2="262" y2="225"/>
+          <line class="fs-line" x1="262" y1="175" x2="280" y2="175"/>
+          <line class="fs-line" x1="262" y1="200" x2="280" y2="200"/>
+          <line class="fs-line" x1="262" y1="225" x2="280" y2="225"/>
+          <!-- arrow pointing out from source/body for N enhancement? show inward to device at source convention -->
+          <line class="fs-line" x1="220" y1="200" x2="262" y2="200"/>
+          <polygon points="280,200 268,195 268,205" fill="#334155"/>
+          <text class="fs-small" x="286" y="206">e-MOS N</text>
+        </g>
+
+        <!-- Terminal labels -->
+        <text class="fs-label" x="232" y="190">G</text>
+        <text class="fs-label" x="286" y="152">D</text>
+        <text class="fs-label" x="286" y="252">S</text>
+        <circle class="fs-node" cx="220" cy="200" r="3"/>
+        <text class="fs-small" x="190" y="190">VG</text>
+        <circle class="fs-node" cx="280" cy="255" r="3"/>
+        <text class="fs-small" x="292" y="260">VS</text>
+
+        <!-- Source resistor RS (common) -->
+        <line class="fs-line" x1="280" y1="245" x2="280" y2="255"/>
+        <line class="fs-line" x1="280" y1="255" x2="280" y2="262"/>
+        <polyline class="fs-line" points="280,262 270,270 290,282 270,294 290,300 280,306"/>
+        <line class="fs-line" x1="280" y1="306" x2="280" y2="320"/>
+        <text class="fs-label" x="298" y="286">RS</text>
+        <text id="sch-rs" class="fs-small" x="298" y="301"></text>
+
+        <!-- Fixed bias topology -->
+        <g id="topo-fixed" class="fet-topo">
+          <line class="fs-line" x1="220" y1="200" x2="150" y2="200"/>
+          <line class="fs-line" x1="150" y1="200" x2="150" y2="230"/>
+          <line class="fs-line" x1="135" y1="230" x2="165" y2="230"/>
+          <line class="fs-line" x1="140" y1="238" x2="160" y2="238"/>
+          <line class="fs-line" x1="145" y1="246" x2="155" y2="246"/>
+          <text class="fs-label" x="100" y="210">VG (bias)</text>
+          <text id="sch-vg" class="fs-small" x="100" y="225"></text>
+          <text class="fs-small" x="90" y="270">Fixed/Gate bias</text>
+        </g>
+
+        <!-- Self bias topology -->
+        <g id="topo-self" class="fet-topo" style="display:none">
+          <line class="fs-line" x1="220" y1="200" x2="150" y2="200"/>
+          <line class="fs-line" x1="150" y1="200" x2="150" y2="240"/>
+          <polyline class="fs-line" points="150,240 140,248 160,260 140,272 160,284 150,292"/>
+          <line class="fs-line" x1="150" y1="292" x2="150" y2="320"/>
+          <text class="fs-label" x="100" y="268">RG</text>
+          <text class="fs-small" x="90" y="210">VG~0</text>
+          <text class="fs-small" x="90" y="305">Self-bias</text>
+        </g>
+
+        <!-- Voltage divider topology -->
+        <g id="topo-divider" class="fet-topo" style="display:none">
+          <line class="fs-line" x1="220" y1="200" x2="150" y2="200"/>
+          <line class="fs-line" x1="150" y1="20" x2="150" y2="70"/>
+          <line class="fs-line" x1="150" y1="20" x2="280" y2="20"/>
+          <polyline class="fs-line" points="150,70 140,78 160,90 140,102 160,114 150,122"/>
+          <line class="fs-line" x1="150" y1="122" x2="150" y2="240"/>
+          <polyline class="fs-line" points="150,240 140,248 160,260 140,272 160,284 150,292"/>
+          <line class="fs-line" x1="150" y1="292" x2="150" y2="320"/>
+          <circle class="fs-node" cx="150" cy="200" r="3"/>
+          <text class="fs-label" x="108" y="100">R1</text>
+          <text id="sch-r1" class="fs-small" x="96" y="115"></text>
+          <text class="fs-label" x="108" y="268">R2</text>
+          <text id="sch-r2" class="fs-small" x="96" y="283"></text>
+          <text class="fs-small" x="90" y="305">Voltage divider</text>
+        </g>
+
+        <!-- Drain feedback topology -->
+        <g id="topo-feedback" class="fet-topo" style="display:none">
+          <line class="fs-line" x1="220" y1="200" x2="170" y2="200"/>
+          <line class="fs-line" x1="170" y1="200" x2="170" y2="150"/>
+          <line class="fs-line" x1="170" y1="150" x2="200" y2="150"/>
+          <polyline class="fs-line" points="200,150 208,140 220,160 232,140 244,160 252,150"/>
+          <line class="fs-line" x1="252" y1="150" x2="280" y2="150"/>
+          <text class="fs-label" x="214" y="132">RG</text>
+          <text id="sch-rg" class="fs-small" x="206" y="172"></text>
+          <text class="fs-small" x="90" y="305">Drain feedback (VG~VD)</text>
+        </g>
+
+        <!-- Q-point annotation -->
+        <text id="sch-q" class="fs-label" x="360" y="60"></text>
+        <text id="sch-vgs" class="fs-small" x="360" y="80"></text>
+        <text id="sch-id" class="fs-small" x="360" y="96"></text>
+        <text id="sch-vds" class="fs-small" x="360" y="112"></text>
+      </svg>
+    </div>
+
+    {% if result %}
+      <div class="fet-status-row">
+        <span class="fet-status fet-status-{{ result.status.value|lower }}">{{ result.status.value }}</span>
+        <span class="fet-status fet-region-{{ result.region.value }}">{{ result.region.label }}</span>
+      </div>
+      <p class="muted">{{ result.reason }}</p>
+
+      <table class="results">
+        <tbody>
+          <tr><th scope="row">VGSQ</th><td>{{ "%.4f"|format(result.vgsq) }} V</td></tr>
+          <tr><th scope="row">IDQ</th><td>{{ "%.4f"|format(result.idq * 1000) }} mA</td></tr>
+          <tr><th scope="row">VDSQ</th><td>{{ "%.4f"|format(result.vdsq) }} V</td></tr>
+          <tr><th scope="row">VG</th><td>{{ "%.4f"|format(result.vg) }} V</td></tr>
+          <tr><th scope="row">VS</th><td>{{ "%.4f"|format(result.vs) }} V</td></tr>
+          <tr><th scope="row">VD</th><td>{{ "%.4f"|format(result.vd) }} V</td></tr>
+        </tbody>
+      </table>
+      <div class="fet-equation">
+        <strong>Equation:</strong>
+        {% if params and params.device.uses_shockley %}
+          <code>ID = IDSS * (1 - VGS/VP)^2</code>
+        {% else %}
+          <code>ID = K * (VGS - VT)^2</code>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="placeholder">Fix the input errors to see the results.</p>
+      {% if errors %}
+        <ul class="error-list">
+          {% for key, msg in errors.items() %}
+            <li class="error"><strong>{{ key }}:</strong> {{ msg }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    {% endif %}
+  </section>
+</div>
+
+{% if result and graph_data %}
+<section class="card fet-graph-card">
+  <h2 class="card-title">Graphs (from computed result)</h2>
+  {% if graph_data.meta and graph_data.meta.warning %}
+  <div class="fet-graph-warning">
+    <strong>Warning:</strong> {{ graph_data.meta.warning }}
+  </div>
+  {% endif %}
+  <div class="fet-graphs">
+    <div class="fet-graph-panel">
+      <h3>Graph A - Transfer Characteristic / Bias Line (VGS-ID)</h3>
+      <p class="muted fet-graph-note">Shows transfer curve, bias line, and Q-point (fixed bias: vertical line at VG when RS=0).</p>
+      <div id="graph-a" class="fet-graph" aria-label="Transfer curve graph"></div>
+    </div>
+    <div class="fet-graph-panel">
+      <h3>Graph B - DC Drain Load Line (VDS-ID)</h3>
+      <p class="muted fet-graph-note">Shows DC load line and Q-point. Drain feedback uses VGS = VDD - ID*RD.</p>
+      <div id="graph-b" class="fet-graph" aria-label="Load line graph"></div>
+    </div>
+  </div>
+  <p class="muted">Q-point and curves are plotted from the same computed solver output (no mock data).</p>
+</section>
+<script id="fet-graph-data" type="application/json">{{ graph_data | tojson }}</script>
+{% endif %}
+
+{% if steps %}
+<section class="steps-panel">
+  <h2 class="steps-heading">Equations and substitution steps</h2>
+  <div class="step">
+    <ul class="fet-steps">
+      {% for s in steps %}
+      <li>{{ s }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<script id="fet-result-data" type="application/json">{{ {
+  "hasResult": result is not none,
+  "vgsq": (result.vgsq if result else none),
+  "idq_ma": ((result.idq * 1000) if result else none),
+  "vdsq": (result.vdsq if result else none),
+  "vg": (result.vg if result else none),
+  "vs": (result.vs if result else none),
+  "vd": (result.vd if result else none),
+  "device": (selected_device),
+  "method": (selected_method)
+} | tojson }}</script>
+<script src="{{ url_for('static', filename='fet_lab.js') }}"></script>
+</div>
+{% endblock %}

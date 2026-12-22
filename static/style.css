@@ -591,3 +591,63 @@ table.compare tbody tr:nth-child(even) {
   font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
+
+/* FET lab (additive, scoped) */
+.fet-lab { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
+.fet-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 1rem; }
+.fet-form .field { display: grid; gap: 0.35rem; }
+.fet-form label { font-size: 0.85rem; font-weight: 600; color: var(--ink); }
+.fet-form .field-name { font-weight: 500; color: var(--muted); font-size: 0.8rem; }
+.fet-form .input-row { display: flex; align-items: center; gap: 0.5rem; }
+.fet-form input[type="text"], .fet-form select { width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 0.9rem; background: #fff; color: var(--ink); }
+.fet-form .unit-chip { min-width: 52px; text-align: center; font-size: 0.75rem; color: var(--muted); background: #f3f6f9; border: 1px solid var(--line); border-radius: 999px; padding: 0.25rem 0.45rem; white-space: nowrap; }
+.fet-form button { margin-top: 1rem; }
+.fet-status-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.fet-status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.02em; border: 1px solid transparent; }
+.fet-status-model_valid { background: #ecfdf3; color: #166534; border-color: #bbf7d0; }
+.fet-status-model_warning { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+.fet-status-model_invalid { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+.fet-region-saturation { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+.fet-region-ohmic { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+.fet-region-cutoff, .fet-region-invalid { background: #f8fafc; color: #475569; border-color: #cbd5e1; }
+.fet-graph-card { margin-top: 1.25rem; }
+.fet-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.fet-graph-panel h3 { margin: 0 0 0.5rem; font-size: 0.95rem; color: var(--ink); }
+.fet-graph { width: 100%; min-height: 320px; border: 1px solid var(--line); border-radius: 8px; background: #fbfdff; overflow: hidden; }
+.fet-svg { width: 100%; height: auto; display: block; }
+.fet-steps { margin: 0.25rem 0 0; padding-left: 1.2rem; }
+.fet-steps li { margin: 0.35rem 0; color: var(--ink); }
+.error-list { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+@media (max-width: 1100px) { .fet-graphs { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .fet-lab { grid-template-columns: 1fr; } .fet-form-grid { grid-template-columns: 1fr; } }
+
+.fet-graph-warning { margin: 0.5rem 0 0.9rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 0.9rem; }
+.fet-graph-note { margin: 0 0 0.5rem; font-size: 0.8rem; }
+.fet-equation { margin-top: 0.75rem; padding: 0.6rem 0.75rem; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; font-size: 0.9rem; }
+.fet-equation code { font-size: 0.92rem; }
+
+/* FET page polish */
+.fet-page { display: grid; gap: 1.25rem; }
+.fet-page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.1rem 1.25rem; background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%); border: 1px solid #dbe7f5; border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.fet-eyebrow { margin: 0 0 0.25rem; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3b6ea8; }
+.fet-page-title { margin: 0; font-size: 1.8rem; line-height: 1.2; color: #16324f; }
+.fet-page-sub { margin: 0.45rem 0 0; color: #5b6b7f; max-width: 760px; }
+.fet-page-badge { white-space: nowrap; padding: 0.45rem 0.8rem; border-radius: 999px; background: #fff; border: 1px solid #cfe0f5; color: #245b96; font-size: 0.78rem; font-weight: 700; }
+.fet-lab .card, .fet-graph-card, .fet-page + .fet-graph-card { border-radius: 14px; box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
+.fet-input-card .card-title, .fet-results-card .card-title, .fet-graph-card .card-title { margin-bottom: 0.25rem; }
+.fet-form-grid { margin-top: 0.85rem; }
+.fet-form input[type="text"], .fet-form select { transition: border-color .15s ease, box-shadow .15s ease; }
+.fet-form input[type="text"]:focus, .fet-form select:focus { outline: none; border-color: #7aa7d9; box-shadow: 0 0 0 3px rgba(59,130,246,0.10); }
+.fet-form button { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.72rem 1.1rem; border: 0; border-radius: 10px; background: #245b96; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.fet-form button:hover { background: #1d4e82; }
+.fet-results-card .results th { width: 90px; }
+.fet-schematic-wrap { margin: 0.25rem 0 1rem; padding: 0.75rem; background: linear-gradient(180deg,#fcfdff 0%,#f6faff 100%); border: 1px solid #dbe7f5; border-radius: 12px; }
+.fet-schematic { width: 100%; height: auto; display: block; }
+.fet-graph-panel { padding: 0.75rem; background: #fcfdff; border: 1px solid #e6edf5; border-radius: 12px; }
+.fet-graph { background: #fff; }
+.fet-graph-card .muted { margin-top: 0.75rem; }
+.steps-panel .fet-steps li { line-height: 1.55; }
+@media (max-width: 860px) {
+  .fet-page-head { flex-direction: column; align-items: flex-start; }
+  .fet-page-title { font-size: 1.45rem; }
+}

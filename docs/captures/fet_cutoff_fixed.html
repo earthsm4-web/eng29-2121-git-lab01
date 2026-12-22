@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 03: BJT DC Bias Web App</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="site-header">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="14" y="14" width="20" height="20" rx="3" fill="none"
+                stroke="currentColor" stroke-width="2.4"/>
+          <rect x="20" y="20" width="8" height="8" rx="1.4" fill="currentColor"/>
+          <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="14" y1="19" x2="8" y2="19"/>
+            <line x1="14" y1="24" x2="8" y2="24"/>
+            <line x1="14" y1="29" x2="8" y2="29"/>
+            <line x1="34" y1="19" x2="40" y2="19"/>
+            <line x1="34" y1="24" x2="40" y2="24"/>
+            <line x1="34" y1="29" x2="40" y2="29"/>
+            <line x1="19" y1="14" x2="19" y2="8"/>
+            <line x1="24" y1="14" x2="24" y2="8"/>
+            <line x1="29" y1="14" x2="29" y2="8"/>
+            <line x1="19" y1="34" x2="19" y2="40"/>
+            <line x1="24" y1="34" x2="24" y2="40"/>
+            <line x1="29" y1="34" x2="29" y2="40"/>
+          </g>
+        </svg>
+        <div>
+          <h1>Lab 03: BJT DC Bias Web App</h1>
+          <p class="subtitle">ENG29 2121 &ndash; Common Emitter (Voltage Divider Bias)</p>
+        </div>
+      </div>
+      <span class="course-badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 6 3 12l6 6M15 6l6 6-6 6" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Computer Programming for<br>Electrical Engineers</span>
+      </span>
+    </header>
+
+    <main>
+      
+<div class="fet-lab">
+  <section class="card fet-input-card">
+    <h2 class="card-title">FET DC Bias Lab (EE01-EE09)</h2>
+    <p class="muted">Select device and bias method, enter parameters, then calculate Q-point.</p>
+
+    <form method="post" action="/fet-lab/calculate" class="fet-form" id="fet-form">
+      <div class="fet-form-grid">
+        <div class="field">
+          <label for="case-select">Case</label>
+          <div class="input-row">
+            <select id="case-select" name="case_select">
+              <option value="">-- Select case --</option>
+              
+              <option value="EE01" data-device="jfet_n" data-method="fixed" >EE01 - JFET Fixed Bias</option>
+              
+              <option value="EE02" data-device="jfet_n" data-method="self" >EE02 - JFET Self-Bias</option>
+              
+              <option value="EE03" data-device="jfet_n" data-method="divider" >EE03 - JFET Voltage Divider</option>
+              
+              <option value="EE04" data-device="dmos_n" data-method="fixed" >EE04 - d-MOSFET Fixed Bias</option>
+              
+              <option value="EE05" data-device="dmos_n" data-method="self" >EE05 - d-MOSFET Self-Bias</option>
+              
+              <option value="EE06" data-device="dmos_n" data-method="divider" >EE06 - d-MOSFET Voltage Divider</option>
+              
+              <option value="EE07" data-device="emos_n" data-method="fixed" >EE07 - e-MOSFET Fixed Bias</option>
+              
+              <option value="EE08" data-device="emos_n" data-method="divider" >EE08 - e-MOSFET Voltage Divider</option>
+              
+              <option value="EE09" data-device="emos_n" data-method="feedback" >EE09 - e-MOSFET Drain Feedback</option>
+              
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="device">Device</label>
+          <div class="input-row">
+            <select id="device" name="device">
+              <option value="jfet_n" selected>N-channel JFET</option>
+              <option value="dmos_n" >N-channel d-MOSFET</option>
+              <option value="emos_n" >N-channel e-MOSFET</option>
+            </select>
+          </div>
+          
+        </div>
+
+        <div class="field">
+          <label for="method">Bias method</label>
+          <div class="input-row">
+            <select id="method" name="method">
+              <option value="fixed" selected>Fixed / Gate bias</option>
+              <option value="self" >Self-bias</option>
+              <option value="divider" >Voltage divider</option>
+              <option value="feedback" >Drain feedback (e-MOS)</option>
+            </select>
+          </div>
+          
+        </div>
+
+        <div class="field" data-field="vdd">
+          <label for="vdd">VDD <span class="field-name">(Supply)</span></label>
+          <div class="input-row"><input id="vdd" name="vdd" type="text" inputmode="decimal" value="15"><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="rd">
+          <label for="rd">RD <span class="field-name">(Drain resistor)</span></label>
+          <div class="input-row"><input id="rd" name="rd" type="text" inputmode="decimal" value="2"><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="rs">
+          <label for="rs">RS <span class="field-name">(Source resistor)</span></label>
+          <div class="input-row"><input id="rs" name="rs" type="text" inputmode="decimal" value="0"><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="r1">
+          <label for="r1">R1 <span class="field-name">(Upper divider)</span></label>
+          <div class="input-row"><input id="r1" name="r1" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="r2">
+          <label for="r2">R2 <span class="field-name">(Lower divider)</span></label>
+          <div class="input-row"><input id="r2" name="r2" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="rg">
+          <label for="rg">RG <span class="field-name">(Gate/feedback)</span></label>
+          <div class="input-row"><input id="rg" name="rg" type="text" inputmode="decimal" value=""><span class="unit-chip">kOhm</span></div>
+          
+        </div>
+
+        <div class="field" data-field="vg_bias">
+          <label for="vg_bias">VG <span class="field-name">(Gate bias voltage)</span></label>
+          <div class="input-row"><input id="vg_bias" name="vg_bias" type="text" inputmode="decimal" value="-5"><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="idss">
+          <label for="idss">IDSS <span class="field-name">(Drain saturation current)</span></label>
+          <div class="input-row"><input id="idss" name="idss" type="text" inputmode="decimal" value="8"><span class="unit-chip">mA</span></div>
+          
+        </div>
+
+        <div class="field" data-field="vp">
+          <label for="vp">VP <span class="field-name">(Pinch-off / VGS(off))</span></label>
+          <div class="input-row"><input id="vp" name="vp" type="text" inputmode="decimal" value="-4"><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="vt">
+          <label for="vt">VT <span class="field-name">(Threshold voltage)</span></label>
+          <div class="input-row"><input id="vt" name="vt" type="text" inputmode="decimal" value=""><span class="unit-chip">V</span></div>
+          
+        </div>
+
+        <div class="field" data-field="k">
+          <label for="k">K <span class="field-name">(Conduction parameter)</span></label>
+          <div class="input-row"><input id="k" name="k" type="text" inputmode="decimal" value=""><span class="unit-chip">mA/V^2</span></div>
+          
+        </div>
+      </div>
+
+      <button type="submit">Calculate FET Q-point</button>
+    </form>
+  </section>
+
+  <section class="card fet-results-card">
+    <h2 class="card-title">Results</h2>
+    
+      <div class="fet-status-row">
+        <span class="fet-status fet-status-model_valid">MODEL_VALID</span>
+        <span class="fet-status fet-region-cutoff">Cutoff</span>
+      </div>
+      <p class="muted">VGS &lt;= VP (VGS(off)); device is in cutoff (ID≈0).</p>
+
+      <table class="results">
+        <tbody>
+          <tr><th scope="row">VGSQ</th><td>-5.0000 V</td></tr>
+          <tr><th scope="row">IDQ</th><td>0.0000 mA</td></tr>
+          <tr><th scope="row">VDSQ</th><td>15.0000 V</td></tr>
+          <tr><th scope="row">VG</th><td>-5.0000 V</td></tr>
+          <tr><th scope="row">VS</th><td>0.0000 V</td></tr>
+          <tr><th scope="row">VD</th><td>15.0000 V</td></tr>
+        </tbody>
+      </table>
+    
+  </section>
+</div>
+
+
+<section class="card fet-graph-card">
+  <h2 class="card-title">Graphs (from computed result)</h2>
+  <div class="fet-graphs">
+    <div class="fet-graph-panel">
+      <h3>Graph A - Transfer Characteristic / Bias Line</h3>
+      <div id="graph-a" class="fet-graph" aria-label="Transfer curve graph"></div>
+    </div>
+    <div class="fet-graph-panel">
+      <h3>Graph B - DC Load Line</h3>
+      <div id="graph-b" class="fet-graph" aria-label="Load line graph"></div>
+    </div>
+  </div>
+  <p class="muted">Q-point and curves are plotted from the computed solver output (no mock data).</p>
+</section>
+<script id="fet-graph-data" type="application/json">{"graph_a": {"bias_line": [{"x": -5.0, "y": 0.0}, {"x": -5.0, "y": 8.0}], "q_point": null, "transfer_curve": [{"x": -4.0, "y": 0.0}, {"x": -3.966386554621849, "y": 0.0005649318550949751}, {"x": -3.9327731092436973, "y": 0.0022597274203799305}, {"x": -3.899159663865546, "y": 0.005084386695854822}, {"x": -3.865546218487395, "y": 0.009038909681519661}, {"x": -3.831932773109244, "y": 0.014123296377374453}, {"x": -3.7983193277310923, "y": 0.02033754678341929}, {"x": -3.764705882352941, "y": 0.02768166089965399}, {"x": -3.73109243697479, "y": 0.036155638726078645}, {"x": -3.697478991596639, "y": 0.045759480262693254}, {"x": -3.6638655462184873, "y": 0.05649318550949797}, {"x": -3.630252100840336, "y": 0.06835675446649249}, {"x": -3.596638655462185, "y": 0.08135018713367696}, {"x": -3.5630252100840334, "y": 0.09547348351105157}, {"x": -3.5294117647058822, "y": 0.11072664359861596}, {"x": -3.495798319327731, "y": 0.1271096673963703}, {"x": -3.46218487394958, "y": 0.14462255490431458}, {"x": -3.428571428571429, "y": 0.16326530612244886}, {"x": -3.3949579831932772, "y": 0.1830379210507733}, {"x": -3.361344537815126, "y": 0.20394039968928745}, {"x": -3.327731092436975, "y": 0.22597274203799156}, {"x": -3.2941176470588234, "y": 0.2491349480968859}, {"x": -3.2605042016806722, "y": 0.27342701786596996}, {"x": -3.226890756302521, "y": 0.2988489513452439}, {"x": -3.19327731092437, "y": 0.32540074853470785}, {"x": -3.1596638655462184, "y": 0.3530824094343621}, {"x": -3.1260504201680672, "y": 0.3818939340442059}, {"x": -3.092436974789916, "y": 0.41183532236423975}, {"x": -3.0588235294117645, "y": 0.44290657439446385}, {"x": -3.0252100840336134, "y": 0.4751076901348776}, {"x": -2.991596638655462, "y": 0.5084386695854812}, {"x": -2.957983193277311, "y": 0.5428995127462748}, {"x": -2.92436974789916, "y": 0.5784902196172583}, {"x": -2.8907563025210083, "y": 0.6152107901984325}, {"x": -2.857142857142857, "y": 0.6530612244897959}, {"x": -2.8235294117647056, "y": 0.6920415224913498}, {"x": -2.7899159663865545, "y": 0.7321516842030932}, {"x": -2.7563025210084033, "y": 0.7733917096250265}, {"x": -2.722689075630252, "y": 0.8157615987571498}, {"x": -2.689075630252101, "y": 0.859261351599463}, {"x": -2.65546218487395, "y": 0.9038909681519662}, {"x": -2.6218487394957983, "y": 0.9496504484146601}, {"x": -2.588235294117647, "y": 0.996539792387543}, {"x": -2.5546218487394956, "y": 1.0445590000706169}, {"x": -2.5210084033613445, "y": 1.0937080714638798}, {"x": -2.4873949579831933, "y": 1.1439870065673328}, {"x": -2.453781512605042, "y": 1.1953958053809757}, {"x": -2.420168067226891, "y": 1.2479344679048088}, {"x": -2.3865546218487395, "y": 1.301602994138832}, {"x": -2.3529411764705883, "y": 1.3564013840830451}, {"x": -2.3193277310924367, "y": 1.4123296377374484}, {"x": -2.2857142857142856, "y": 1.4693877551020411}, {"x": -2.2521008403361344, "y": 1.5275757361768236}, {"x": -2.2184873949579833, "y": 1.5868935809617963}, {"x": -2.184873949579832, "y": 1.647341289456959}, {"x": -2.151260504201681, "y": 1.7089188616623114}, {"x": -2.1176470588235294, "y": 1.7716262975778547}, {"x": -2.0840336134453783, "y": 1.8354635972035873}, {"x": -2.0504201680672267, "y": 1.9004307605395103}, {"x": -2.0168067226890756, "y": 1.9665277875856226}, {"x": -1.9831932773109244, "y": 2.033754678341925}, {"x": -1.9495798319327733, "y": 2.102111432808417}, {"x": -1.9159663865546221, "y": 2.171598050985099}, {"x": -1.8823529411764706, "y": 2.2422145328719725}, {"x": -1.8487394957983194, "y": 2.3139608784690346}, {"x": -1.8151260504201683, "y": 2.3868370877762866}, {"x": -1.7815126050420167, "y": 2.46084316079373}, {"x": -1.7478991596638656, "y": 2.5359790975213614}, {"x": -1.7142857142857144, "y": 2.6122448979591835}, {"x": -1.6806722689075633, "y": 2.6896405621071957}, {"x": -1.6470588235294117, "y": 2.768166089965398}, {"x": -1.6134453781512605, "y": 2.84782148153379}, {"x": -1.5798319327731094, "y": 2.928606736812372}, {"x": -1.5462184873949583, "y": 3.0105218558011435}, {"x": -1.5126050420168067, "y": 3.093566838500106}, {"x": -1.4789915966386555, "y": 3.1777416849092575}, {"x": -1.4453781512605044, "y": 3.2630463950285993}, {"x": -1.4117647058823533, "y": 3.349480968858131}, {"x": -1.3781512605042017, "y": 3.4370454063978535}, {"x": -1.3445378151260505, "y": 3.5257397076477646}, {"x": -1.3109243697478994, "y": 3.6155638726078663}, {"x": -1.2773109243697478, "y": 3.7065179012781586}, {"x": -1.2436974789915967, "y": 3.7986017936586403}, {"x": -1.2100840336134455, "y": 3.8918155497493117}, {"x": -1.1764705882352944, "y": 3.986159169550172}, {"x": -1.1428571428571428, "y": 4.081632653061225}, {"x": -1.1092436974789917, "y": 4.178236000282466}, {"x": -1.0756302521008405, "y": 4.275969211213897}, {"x": -1.0420168067226894, "y": 4.3748322858555175}, {"x": -1.0084033613445378, "y": 4.47482522420733}, {"x": -0.9747899159663866, "y": 4.575948026269331}, {"x": -0.9411764705882355, "y": 4.678200692041522}, {"x": -0.9075630252100844, "y": 4.781583221523903}, {"x": -0.8739495798319328, "y": 4.886095614716476}, {"x": -0.8403361344537816, "y": 4.991737871619236}, {"x": -0.8067226890756305, "y": 5.098509992232186}, {"x": -0.7731092436974789, "y": 5.206411976555328}, {"x": -0.7394957983193278, "y": 5.315443824588659}, {"x": -0.7058823529411766, "y": 5.4256055363321805}, {"x": -0.6722689075630255, "y": 5.53689711178589}, {"x": -0.6386554621848739, "y": 5.649318550949792}, {"x": -0.6050420168067228, "y": 5.762869853823883}, {"x": -0.5714285714285716, "y": 5.877551020408163}, {"x": -0.5378151260504205, "y": 5.993362050702633}, {"x": -0.5042016806722689, "y": 6.1103029447072945}, {"x": -0.47058823529411775, "y": 6.228373702422146}, {"x": -0.4369747899159666, "y": 6.347574323847185}, {"x": -0.40336134453781547, "y": 6.467904808982415}, {"x": -0.3697478991596639, "y": 6.589365157827838}, {"x": -0.33613445378151274, "y": 6.711955370383447}, {"x": -0.3025210084033616, "y": 6.835675446649247}, {"x": -0.26890756302521046, "y": 6.960525386625237}, {"x": -0.23529411764705888, "y": 7.086505190311419}, {"x": -0.20168067226890773, "y": 7.213614857707789}, {"x": -0.1680672268907566, "y": 7.341854388814349}, {"x": -0.134453781512605, "y": 7.4712237836311}, {"x": -0.10084033613445387, "y": 7.6017230421580395}, {"x": -0.06722689075630273, "y": 7.7333521643951695}, {"x": -0.033613445378151585, "y": 7.866111150342489}, {"x": 0.0, "y": 8.0}], "x_label": "VGS (V)", "y_label": "ID (mA)"}, "graph_b": {"load_line": [{"x": 0.0, "y": 7.5}, {"x": 15.0, "y": 0.0}], "q_point": null, "x_label": "VDS (V)", "y_label": "ID (mA)"}, "meta": {"device": "jfet_n", "method": "fixed", "region": "cutoff", "source": "computed", "status": "MODEL_VALID"}}</script>
+
+
+
+<section class="steps-panel">
+  <h2 class="steps-heading">Engineering explanation</h2>
+  <div class="step">
+    <ul class="fet-steps">
+      
+      <li>Device/Method: jfet_n / fixed</li>
+      
+      <li>Given: VDD=15.0000 V, RD=2 kO, RS=0 kO</li>
+      
+      <li>Device params: IDSS=8 mA, VP=-4 V (Shockley: ID = IDSS*(1 - VGS/VP)^2)</li>
+      
+      <li>Fixed bias: VG = -5.0000 V</li>
+      
+      <li>RS=0 =&gt; VGS = VG = -5.0000 V</li>
+      
+      <li>Result: VGSQ=-5.0000 V, IDQ=0.0000 mA</li>
+      
+      <li>Node voltages: VG=-5.0000 V, VS=0.0000 V, VD=15.0000 V, VDSQ=15.0000 V</li>
+      
+      <li>Status: MODEL_VALID / region=cutoff - VGS &lt;= VP (VGS(off)); device is in cutoff (ID≈0).</li>
+      
+    </ul>
+  </div>
+</section>
+
+
+<script src="/static/fet_lab.js"></script>
+
+    </main>
+  </div>
+</body>
+</html>
